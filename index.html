@@ -114,6 +114,15 @@
   .add-btn{width:100%;margin-top:16px;min-height:56px;border:2px dashed var(--teal);
     background:transparent;color:var(--teal);border-radius:14px;font-size:18px;font-weight:800}
 
+  /* ---------- back-to-hotel button ---------- */
+  .hotel-btn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;
+    margin-top:14px;
+    background:var(--sea-2);color:#fff;text-decoration:none;border-radius:16px;
+    min-height:64px;padding:10px 16px;text-align:center;box-shadow:var(--shadow)}
+  .hotel-btn:active{transform:scale(.99)}
+  .hotel-main{font-size:22px;font-weight:800;line-height:1.25}
+  .hotel-sub{font-size:15px;font-weight:600;color:#bfe0e8;line-height:1.3;overflow-wrap:anywhere}
+
   /* ---------- backup ---------- */
   .backup{margin-top:36px;background:var(--card);border:1px solid var(--line);
     border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
@@ -165,7 +174,7 @@
   .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
   @media print{
-    .tabs-bar,.add-btn,.backup,.actions,.nav-btn{display:none!important}
+    .tabs-bar,.add-btn,.backup,.actions,.nav-btn,.hotel-btn{display:none!important}
     body{background:#fff}
     .card{break-inside:avoid;box-shadow:none}
   }
@@ -203,6 +212,8 @@
     <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
     <div class="progress-label" id="progress-label"></div>
 
+    <a class="hotel-btn" id="hotel-btn" href="#" target="_blank" rel="noopener"></a>
+
     <div class="list" id="list"></div>
     <div class="empty" id="empty" hidden>
       <p style="margin:0 0 6px;font-size:18px">呢日未有地點</p>
@@ -222,7 +233,7 @@
     </div>
   </section>
 
-  <footer>撳「導航去」會開 Google Maps 駕車路線，駁咗 CarPlay 就會喺車機顯示。</footer>
+  <footer>撳「導航去」會開 Google Maps 駕車路線，駁咗 CarPlay 就會喺車機顯示；「返酒店」一撳就導航返嗰晚住嘅酒店。</footer>
 </div>
 
 <!-- add / edit sheet -->
@@ -640,6 +651,72 @@
     return "tel:" + phone.replace(/[^0-9+]/g, "");
   }
 
+  /* ---------- back-to-hotel button ---------- */
+  /* Day 1-5: BEB5 (check out 2/16); Day 6-8: Orion Naha (check out 2/19);
+     Day 9: already checked out, so the button goes to Naha Airport. */
+  var HOTEL_BEB5 = {
+    label: "🏨 返酒店", display: "BEB5 沖繩瀨良垣",
+    queryName: "BEB5 Okinawa Seragaki", address: "沖縄県国頭郡恩納村瀬良垣1860-4",
+    match: /beb5|瀨良垣|瀬良垣|seragaki/i
+  };
+  var HOTEL_ORION = {
+    label: "🏨 返酒店", display: "琉球オリオンホテル那覇國際通り",
+    queryName: "琉球オリオンホテル那覇国際通り", address: "沖縄県那覇市安里1-2-21",
+    match: /オリオンホテル|orion\s*hotel|琉球オリオン/i
+  };
+  var AIRPORT = {
+    label: "✈️ 去機場", display: "那霸機場",
+    queryName: "那覇空港", address: "沖縄県那覇市",
+    match: /那霸機場|那覇空港|naha\s*airport/i
+  };
+
+  function hotelForDay(day){
+    if (day <= 5) return HOTEL_BEB5;
+    if (day <= 8) return HOTEL_ORION;
+    return AIRPORT;
+  }
+
+  /* the user's own hotel/airport item, if they have one: same day first,
+     then any day (the check-in item sits on Day 1 / Day 6) */
+  function findHotelItem(cfg, day){
+    var sorted = places.slice().sort(function(a, b){
+      return a.day - b.day || a.order - b.order;
+    });
+    var i;
+    for (i = 0; i < sorted.length; i++) {
+      if (sorted[i].day === day && cfg.match.test(sorted[i].name)) return sorted[i];
+    }
+    for (i = 0; i < sorted.length; i++) {
+      if (cfg.match.test(sorted[i].name)) return sorted[i];
+    }
+    return null;
+  }
+
+  function renderHotelBtn(){
+    var cfg = hotelForDay(currentDay);
+    var item = findHotelItem(cfg, currentDay);
+    var url, sub;
+    if (item && item.mapLink) {
+      url = item.mapLink;
+      sub = item.name;
+    } else if (item && (item.address || item.mapcode)) {
+      /* prefer the address / Map Code from the user's hotel item */
+      var q = item.name + " " + (item.address || item.mapcode);
+      url = "https://www.google.com/maps/dir/?api=1&destination=" +
+            encodeURIComponent(q) + "&travelmode=driving";
+      sub = item.name;
+    } else {
+      url = "https://www.google.com/maps/dir/?api=1&destination=" +
+            encodeURIComponent(cfg.queryName + " " + cfg.address) + "&travelmode=driving";
+      sub = cfg.display;
+    }
+    var btn = $("hotel-btn");
+    btn.href = url;
+    btn.setAttribute("aria-label", cfg.label + "：導航去 " + sub);
+    btn.innerHTML = '<span class="hotel-main">' + esc(cfg.label) + "</span>" +
+                    '<span class="hotel-sub">' + esc(sub) + "</span>";
+  }
+
   /* ---------- render ---------- */
   function renderStatus(){
     var el = $("trip-status");
@@ -720,6 +797,7 @@
       : "";
     $("list").innerHTML = list.map(function(place, i){ return cardHtml(place, i, list.length); }).join("");
     $("empty").hidden = list.length > 0;
+    renderHotelBtn();
   }
 
   /* ---------- form ---------- */
