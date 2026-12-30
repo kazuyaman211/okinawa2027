@@ -299,7 +299,7 @@
   /* Cloud sync backend: a no-login JSON blob. GET returns
      {data: <itinerary array or null>, updated_at: <ISO or null>};
      PUT the same shape to overwrite. No account needed. */
-  var SYNC_URL = "https://superjsonblob.com/api/jsonBlob/1e1bc6eb-c692-4e89-9093-63696d3da9e1";
+  var SYNC_URL = "https://json.extendsclass.com/bin/bfedfa5be50c";
   var TRIP_START = new Date(2027, 1, 11); // 2027-02-11 local
 
   var DAYS = [
@@ -439,7 +439,7 @@
     scheduleSync();
   }
 
-  /* ---------- cloud sync (superjsonblob) ---------- */
+  /* ---------- cloud sync (ExtendsClass JSON bin) ---------- */
   function fmtTime(d){
     function pad(n){ return (n < 10 ? "0" : "") + n; }
     return pad(d.getHours()) + ":" + pad(d.getMinutes());
