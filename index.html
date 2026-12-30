@@ -41,9 +41,10 @@
   .hero h1{margin:0;font-size:clamp(26px,6vw,38px);letter-spacing:.02em;line-height:1.2}
   .hero .sub{margin:8px 0 0;color:#bfe0e8;font-size:16px}
   .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .hero-meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
-    padding:5px 12px;border-radius:999px;font-size:14px}
+  .hero-meta span,.hero-meta button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:5px 12px;border-radius:999px;font-size:14px;color:#fff}
   .hero-meta span.hot{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+  .hero-meta button.sync-offline{background:rgba(232,93,61,.45);border-color:rgba(255,255,255,.45);font-weight:700}
 
   /* ---------- day tabs ---------- */
   .tabs-bar{position:sticky;top:0;z-index:20;background:var(--bg);
@@ -178,6 +179,7 @@
     <p class="sub">2027 年 2 月 11–19 日 · 4 大人 · Jeep 自駕</p>
     <div class="hero-meta">
       <span id="trip-status">載入中…</span>
+      <button type="button" id="sync-status" title="撳一下重新同步">☁ 同步中…</button>
       <span>✈ UO820 2/11 07:30 → 11:00 那霸</span>
       <span>✈ UO827 2/19 20:15 → 22:15 香港</span>
     </div>
@@ -211,7 +213,7 @@
 
   <section class="backup">
     <h2>備份同還原</h2>
-    <p>行程資料存喺呢部裝置嘅瀏覽器入面。換電話、清瀏覽器資料之前，記得匯出 JSON 備份；去到新裝置再匯入返就得。</p>
+    <p>行程會自動同步去 Google Sheet：手機、電腦、同行朋友開同一個網址，改邊度都睇到同一份。匯出 JSON 可以做額外備份；匯入會取代現有行程，並同步上雲端。</p>
     <div class="backup-btns">
       <button type="button" id="export-btn">⬇ 匯出 JSON 備份</button>
       <label for="import-file">⬆ 匯入 JSON</label>
@@ -293,6 +295,7 @@
   "use strict";
 
   var STORAGE_KEY = "okinawa-trip-2027-v1";
+  var SYNC_URL = "https://script.google.com/macros/s/AKfycbw_1USlPX9PKMGiG_IzDKiW55hsgrBZXvLHmdBO9CzaiBnr025gJ8RbCdTpSWkz6Fho8w/exec";
   var TRIP_START = new Date(2027, 1, 11); // 2027-02-11 local
 
   var DAYS = [
@@ -353,6 +356,16 @@
   var confirmAction = null;
   var toastTimer = null;
 
+  /* cloud sync state */
+  var initialSyncDone = false;  // first GET finished (success or failure)
+  var editedBeforeSync = false; // user edited before first GET returned
+  var syncDirty = false;        // local changes not yet confirmed on cloud
+  var syncTimer = null;
+  var fetching = false;
+  var pushInFlight = false;
+  var pushQueued = false;
+  var lastFetchAt = 0;
+
   function uid(){
     return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
@@ -405,12 +418,150 @@
     return presetPlaces();
   }
 
-  function save(){
+  function saveLocal(){
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({version:1, places:places}));
     } catch (e) {
       toast("儲存失敗：瀏覽器空間不足或者唔俾存資料");
     }
+  }
+
+  /* every user change: save locally, then push to cloud (debounced) */
+  function save(){
+    saveLocal();
+    syncDirty = true;
+    if (!initialSyncDone) { editedBeforeSync = true; return; }
+    scheduleSync();
+  }
+
+  /* ---------- cloud sync (Google Sheet via Apps Script) ---------- */
+  function fmtTime(d){
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function setSyncStatus(state, when){
+    var el = document.getElementById("sync-status");
+    if (!el) return;
+    el.classList.toggle("sync-offline", state === "offline");
+    if (state === "syncing") el.textContent = "☁ 同步中…";
+    else if (state === "waiting") el.textContent = "☁ 等待首次同步";
+    else if (state === "offline") el.textContent = "☁ 離線（用緊本地資料）";
+    else el.textContent = "☁ 已同步" + (when && !isNaN(when) ? " " + fmtTime(when) : "");
+  }
+
+  function fetchWithTimeout(url, options){
+    options = options || {};
+    if (!window.AbortController) return fetch(url, options);
+    var ctrl = new AbortController();
+    options.signal = ctrl.signal;
+    var timer = setTimeout(function(){ ctrl.abort(); }, 20000);
+    return fetch(url, options).then(
+      function(r){ clearTimeout(timer); return r; },
+      function(e){ clearTimeout(timer); throw e; }
+    );
+  }
+
+  function canonical(list){
+    return JSON.stringify(list.map(function(x){
+      return [x.id, x.day, x.time, x.name, x.address, x.phone,
+              x.mapcode, x.mapLink, x.note, x.done, x.order];
+    }));
+  }
+
+  /* true when local data is exactly the untouched preset */
+  function isPresetList(list){
+    if (list.length !== PRESET.length) return false;
+    var sorted = list.slice().sort(function(a, b){
+      return a.day - b.day || a.order - b.order;
+    });
+    for (var i = 0; i < PRESET.length; i++) {
+      var a = sorted[i], b = PRESET[i];
+      if (a.day !== b.day || a.name !== b.name || a.time !== b.time ||
+          a.address !== b.address || a.phone !== b.phone || a.note !== b.note ||
+          a.mapcode || a.mapLink || a.done) return false;
+    }
+    return true;
+  }
+
+  function scheduleSync(){
+    setSyncStatus("syncing");
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushCloud, 800);
+  }
+
+  function pushCloud(){
+    if (pushInFlight) { pushQueued = true; return; }
+    pushInFlight = true;
+    pushQueued = false;
+    setSyncStatus("syncing");
+    var snapshot = canonical(places);
+    /* text/plain avoids CORS preflight, which Apps Script cannot answer */
+    fetchWithTimeout(SYNC_URL, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({data: places})
+    }).then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(res){
+      if (!res || res.ok !== true) throw new Error("bad response");
+      if (canonical(places) === snapshot) syncDirty = false;
+      if (syncDirty) setSyncStatus("syncing");
+      else setSyncStatus("synced", res.updated_at ? new Date(res.updated_at) : new Date());
+    }).catch(function(){
+      setSyncStatus("offline");
+    }).then(function(){
+      pushInFlight = false;
+      if (pushQueued) { pushQueued = false; pushCloud(); }
+    });
+  }
+
+  function fetchCloud(){
+    if (fetching || pushInFlight) return;
+    fetching = true;
+    lastFetchAt = Date.now();
+    setSyncStatus("syncing");
+    fetchWithTimeout(SYNC_URL + "?t=" + Date.now(), {method: "GET"})
+    .then(function(r){
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function(res){
+      if (!res || res.ok !== true) throw new Error("bad response");
+      initialSyncDone = true;
+      if (Array.isArray(res.data)) {
+        var list = normalize(res.data);
+        if (res.data.length && !list.length) throw new Error("bad cloud data");
+        if (editedBeforeSync || syncDirty) {
+          /* local edits are newer than what we just fetched: upload them */
+          editedBeforeSync = false;
+          pushCloud();
+        } else {
+          if (canonical(list) !== canonical(places)) {
+            places = list;
+            saveLocal();
+            render();
+          }
+          syncDirty = false;
+          setSyncStatus("synced", res.updated_at ? new Date(res.updated_at) : null);
+        }
+      } else if (editedBeforeSync || syncDirty || !isPresetList(places)) {
+        /* cloud empty: seed it with this device's itinerary
+           (e.g. places added on the phone before sync existed) */
+        editedBeforeSync = false;
+        pushCloud();
+      } else {
+        /* cloud empty and this device only has the untouched preset:
+           don't seed yet, so another device's unsynced additions are not
+           clobbered; the first edit here uploads the full itinerary */
+        setSyncStatus("waiting", null);
+      }
+    }).catch(function(){
+      initialSyncDone = true;
+      setSyncStatus("offline");
+    }).then(function(){
+      fetching = false;
+    });
   }
 
   function initialDay(){
@@ -735,7 +886,7 @@
         return;
       }
       askConfirm("匯入行程",
-        "檔案入面有 " + list.length + " 個地點。匯入會取代而家全部行程，確定？",
+        "檔案入面有 " + list.length + " 個地點。匯入會取代而家全部行程，並同步上雲端，確定？",
         "匯入取代",
         function(){
           places = list;
@@ -750,7 +901,7 @@
 
   $("reset-btn").addEventListener("click", function(){
     askConfirm("還原預設行程",
-      "會刪走你所有改動，變返最初預填嘅 9 日行程。確定？（建議先匯出備份）",
+      "會刪走你所有改動，變返最初預填嘅 9 日行程，所有裝置都會同步變返預設。確定？（建議先匯出備份）",
       "還原",
       function(){
         places = presetPlaces();
@@ -760,9 +911,28 @@
       });
   });
 
+  /* tap sync status to retry; refresh from cloud when returning to the page */
+  $("sync-status").addEventListener("click", function(){
+    if (syncDirty && initialSyncDone) { clearTimeout(syncTimer); pushCloud(); }
+    else fetchCloud();
+  });
+
+  function maybeRefresh(){
+    if (!initialSyncDone || syncDirty || fetching || pushInFlight) return;
+    if (Date.now() - lastFetchAt < 15000) return;
+    if ($("form-overlay").classList.contains("open") ||
+        $("confirm-overlay").classList.contains("open")) return;
+    fetchCloud();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) maybeRefresh();
+  });
+  window.addEventListener("focus", maybeRefresh);
+
   fillDaySelect();
-  save();
+  saveLocal();
   render();
+  fetchCloud();
 })();
 </script>
 </body>
