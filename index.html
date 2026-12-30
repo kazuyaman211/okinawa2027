@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>沖繩 9 日行程｜2027 年 2 月 11–19 日</title>
+<style>
+  :root{
+    --bg:#e9f1f2; --card:#ffffff; --ink:#10262e; --muted:#5b737c;
+    --sea:#073b4c; --sea-2:#0b556e; --teal:#0e7c86; --coral:#e85d3d; --coral-ink:#ffffff;
+    --line:#cfdde1; --chip:#e3eef0; --ok:#1d7a4f; --ok-bg:#e2f2e8;
+    --danger:#b3261e; --input:#ffffff; --shadow:0 2px 10px rgba(7,59,76,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a1a20; --card:#122830; --ink:#e8f2f4; --muted:#9db6bd;
+      --sea:#062a37; --sea-2:#0a4258; --teal:#2ba3ae; --coral:#ff7350;
+      --line:#24414c; --chip:#1a3540; --ok:#4cc38a; --ok-bg:#143527;
+      --danger:#ff8a80; --input:#0e222a; --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    line-height:1.5; -webkit-text-size-adjust:100%;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:880px;margin:0 auto;padding:0 14px 48px}
+
+  /* ---------- header ---------- */
+  header.hero{background:var(--sea);color:#fff}
+  .hero-inner{max-width:880px;margin:0 auto;padding:26px 14px 20px}
+  .hero h1{margin:0;font-size:clamp(26px,6vw,38px);letter-spacing:.02em;line-height:1.2}
+  .hero .sub{margin:8px 0 0;color:#bfe0e8;font-size:16px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .hero-meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+    padding:5px 12px;border-radius:999px;font-size:14px}
+  .hero-meta span.hot{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+
+  /* ---------- day tabs ---------- */
+  .tabs-bar{position:sticky;top:0;z-index:20;background:var(--bg);
+    padding:10px 0 8px;border-bottom:1px solid var(--line)}
+  .tabs{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+  .tab{border:1.5px solid var(--line);background:var(--card);border-radius:12px;
+    min-height:52px;padding:5px 2px;text-align:center;line-height:1.25}
+  .tab b{display:block;font-size:15px}
+  .tab small{display:block;font-size:12px;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--sea-2);border-color:var(--sea-2);color:#fff}
+  .tab[aria-selected="true"] small{color:#bfe0e8}
+  .tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);
+    margin-left:4px;vertical-align:2px}
+  @media (max-width:640px){
+    .tabs{grid-template-columns:repeat(5,1fr)}
+    .tab{min-height:50px}
+  }
+
+  /* ---------- day summary ---------- */
+  .day-head{margin:18px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+  .day-head h2{margin:0;font-size:24px}
+  .day-head .theme{font-size:17px;color:var(--sea-2);font-weight:700}
+  @media (prefers-color-scheme: dark){.day-head .theme{color:var(--teal)}}
+  .day-sub{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:15px;margin-top:2px}
+  .progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:12px 0 4px}
+  .progress i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+  .progress-label{font-size:13px;color:var(--muted)}
+
+  /* ---------- place cards ---------- */
+  .list{display:grid;gap:14px;margin-top:14px}
+  @media (min-width:760px){.list{grid-template-columns:1fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:8px}
+  .card.done{opacity:.72}
+  .card-top{display:flex;align-items:flex-start;gap:10px}
+  .seq{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--sea-2);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:2px}
+  .card.done .seq{background:var(--ok)}
+  .card h3{margin:0;font-size:20px;line-height:1.3;flex:1;min-width:0;overflow-wrap:anywhere}
+  .card.done h3{text-decoration:line-through}
+  .time-badge{flex:0 0 auto;background:var(--chip);border-radius:8px;padding:3px 9px;
+    font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+  .done-badge{flex:0 0 auto;background:var(--ok-bg);color:var(--ok);border-radius:8px;
+    padding:3px 9px;font-weight:700;font-size:14px}
+  .meta{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+  .meta .row{display:flex;gap:8px;margin-top:3px}
+  .meta .k{flex:0 0 4.2em;color:var(--muted);font-weight:600}
+  .meta .v{flex:1;min-width:0}
+  .note{background:var(--chip);border-radius:10px;padding:8px 12px;font-size:15px;overflow-wrap:anywhere}
+  .mapcode-btn{border:1px dashed var(--teal);background:transparent;color:var(--teal);
+    border-radius:8px;padding:2px 10px;min-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+  .nav-btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--coral);color:var(--coral-ink);text-decoration:none;font-weight:800;
+    font-size:19px;min-height:58px;border-radius:14px;padding:10px 14px;text-align:center}
+  .nav-btn:active{transform:scale(.99)}
+  .nav-btn svg{flex:0 0 auto}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .act{flex:1 1 auto;min-height:44px;border:1.5px solid var(--line);background:var(--card);
+    border-radius:11px;padding:8px 10px;font-size:15px;font-weight:600;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+  .act.is-done{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+  .act.danger{color:var(--danger)}
+  .act.narrow{flex:0 0 48px}
+
+  .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);
+    padding:34px 18px;text-align:center;color:var(--muted);margin-top:14px;font-size:16px}
+  .add-btn{width:100%;margin-top:16px;min-height:56px;border:2px dashed var(--teal);
+    background:transparent;color:var(--teal);border-radius:14px;font-size:18px;font-weight:800}
+
+  /* ---------- backup ---------- */
+  .backup{margin-top:36px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .backup h2{margin:0 0 6px;font-size:19px}
+  .backup p{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .backup-btns{display:flex;flex-wrap:wrap;gap:10px}
+  .backup-btns button,.backup-btns label{flex:1 1 150px;min-height:50px;border-radius:12px;
+    border:1.5px solid var(--sea-2);background:transparent;color:var(--sea-2);
+    font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 12px;cursor:pointer;text-align:center}
+  @media (prefers-color-scheme: dark){.backup-btns button,.backup-btns label{border-color:var(--teal);color:var(--teal)}}
+  .backup-btns .reset{border-color:var(--line);color:var(--danger)}
+  footer{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
+
+  /* ---------- modal / sheet ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(4,26,34,.55);z-index:50;
+    display:none;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .sheet{background:var(--card);width:100%;max-width:620px;max-height:92dvh;overflow-y:auto;
+    border-radius:20px 20px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (min-width:700px){
+    .overlay{align-items:center;padding:20px}
+    .sheet{border-radius:20px}
+  }
+  .sheet h2{margin:0 0 4px;font-size:21px}
+  .sheet .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+  .field label .opt{color:var(--muted);font-weight:400;font-size:13px}
+  .field input,.field select,.field textarea{width:100%;min-height:50px;border:1.5px solid var(--line);
+    border-radius:11px;background:var(--input);padding:10px 12px;font-size:17px}
+  .field textarea{min-height:76px;resize:vertical}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.field-row{grid-template-columns:1fr}}
+  .form-err{color:var(--danger);font-weight:700;min-height:1.4em;margin:2px 0 8px;font-size:15px}
+  .sheet-btns{display:flex;gap:10px;margin-top:6px}
+  .sheet-btns button{flex:1;min-height:54px;border-radius:13px;font-size:17px;font-weight:800;border:1.5px solid var(--line);background:var(--card)}
+  .sheet-btns .primary{background:var(--sea-2);border-color:var(--sea-2);color:#fff}
+  .sheet-btns .danger-btn{background:var(--danger);border-color:var(--danger);color:#fff}
+  @media (prefers-color-scheme: dark){.sheet-btns .danger-btn{color:#1a0505}}
+  .confirm-msg{font-size:17px;margin:6px 0 16px;overflow-wrap:anywhere}
+
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);z-index:80;
+    bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--sea);color:#fff;padding:13px 20px;border-radius:12px;font-size:16px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;
+    box-shadow:0 6px 24px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+  @media print{
+    .tabs-bar,.add-btn,.backup,.actions,.nav-btn{display:none!important}
+    body{background:#fff}
+    .card{break-inside:avoid;box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>沖繩 9 日行程</h1>
+    <p class="sub">2027 年 2 月 11–19 日 · 4 大人 · Jeep 自駕</p>
+    <div class="hero-meta">
+      <span id="trip-status">載入中…</span>
+      <span>✈ UO820 2/11 07:30 → 11:00 那霸</span>
+      <span>✈ UO827 2/19 20:15 → 22:15 香港</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs-bar">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="選擇行程日子"></nav>
+  </div>
+
+  <section aria-live="polite">
+    <div class="day-head">
+      <h2 id="day-title"></h2>
+      <span class="theme" id="day-theme"></span>
+    </div>
+    <div class="day-sub">
+      <span id="day-hotel"></span>
+      <span id="day-count"></span>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+    <div class="progress-label" id="progress-label"></div>
+
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden>
+      <p style="margin:0 0 6px;font-size:18px">呢日未有地點</p>
+      <p style="margin:0">撳下面「＋ 新增地點」加返想去嘅地方。</p>
+    </div>
+    <button type="button" class="add-btn" id="add-btn">＋ 新增地點</button>
+  </section>
+
+  <section class="backup">
+    <h2>備份同還原</h2>
+    <p>行程資料存喺呢部裝置嘅瀏覽器入面。換電話、清瀏覽器資料之前，記得匯出 JSON 備份；去到新裝置再匯入返就得。</p>
+    <div class="backup-btns">
+      <button type="button" id="export-btn">⬇ 匯出 JSON 備份</button>
+      <label for="import-file">⬆ 匯入 JSON</label>
+      <input class="visually-hidden" type="file" id="import-file" accept=".json,application/json">
+      <button type="button" class="reset" id="reset-btn">還原預設行程</button>
+    </div>
+  </section>
+
+  <footer>撳「導航去」會開 Google Maps 駕車路線，駁咗 CarPlay 就會喺車機顯示。</footer>
+</div>
+
+<!-- add / edit sheet -->
+<div class="overlay" id="form-overlay" role="dialog" aria-modal="true" aria-labelledby="form-title">
+  <div class="sheet">
+    <h2 id="form-title">新增地點</h2>
+    <p class="hint">名稱必填；地址填得越準，Google Maps 導航就越準。</p>
+    <form id="place-form" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-day">第幾日</label>
+          <select id="f-day"></select>
+        </div>
+        <div class="field">
+          <label for="f-time">時間 <span class="opt">（可選）</span></label>
+          <input id="f-time" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-name">地點名稱</label>
+        <input id="f-name" type="text" placeholder="例如：萬座毛" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-address">地址 <span class="opt">（可選）</span></label>
+        <input id="f-address" type="text" placeholder="例如：沖縄県国頭郡恩納村恩納" autocomplete="off">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="f-phone">電話 <span class="opt">（可選）</span></label>
+          <input id="f-phone" type="tel" placeholder="例如：098-966-8080" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-mapcode">Map Code <span class="opt">（可選）</span></label>
+          <input id="f-mapcode" type="text" inputmode="numeric" placeholder="例如：206 312 345*67" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-link">Google Map Link <span class="opt">（可選，填咗「導航去」會開呢條 link）</span></label>
+        <input id="f-link" type="url" placeholder="https://maps.app.goo.gl/…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f-note">備註 <span class="opt">（可選）</span></label>
+        <textarea id="f-note" placeholder="例如：黃昏去睇日落、要預約、泊車位喺後面…"></textarea>
+      </div>
+      <p class="form-err" id="form-err" role="alert"></p>
+      <div class="sheet-btns">
+        <button type="button" id="form-cancel">取消</button>
+        <button type="submit" class="primary" id="form-save">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- confirm sheet -->
+<div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="sheet">
+    <h2 id="confirm-title">確認</h2>
+    <p class="confirm-msg" id="confirm-msg"></p>
+    <div class="sheet-btns">
+      <button type="button" id="confirm-cancel">取消</button>
+      <button type="button" class="danger-btn" id="confirm-ok">確定</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "okinawa-trip-2027-v1";
+  var TRIP_START = new Date(2027, 1, 11); // 2027-02-11 local
+
+  var DAYS = [
+    {day:1, date:"2月11日", weekday:"四", theme:"到埗 → 恩納", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:2, date:"2月12日", weekday:"五", theme:"北部西岸", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:3, date:"2月13日", weekday:"六", theme:"沖繩最北端", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:4, date:"2月14日", weekday:"日", theme:"中部西岸＋美國村", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:5, date:"2月15日", weekday:"一", theme:"東海岸離島", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:6, date:"2月16日", weekday:"二", theme:"恩納 → 那霸", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:7, date:"2月17日", weekday:"三", theme:"南部", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:8, date:"2月18日", weekday:"四", theme:"那霸自由日", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:9, date:"2月19日", weekday:"五", theme:"回程", hotel:"UO827 20:15 起飛"}
+  ];
+
+  function p(day, time, name, address, phone, note){
+    return {day:day, time:time||"", name:name, address:address||"", phone:phone||"",
+            mapcode:"", mapLink:"", note:note||"", done:false};
+  }
+
+  var PRESET = [
+    p(1,"11:00","那霸機場（取 Jeep）","","","UO820 11:00 到埗，取車後上高速去恩納"),
+    p(1,"","萬座毛","沖縄県国頭郡恩納村恩納","098-966-8080","黃昏去睇日落，離酒店約 15 分鐘車程"),
+    p(1,"","BEB5 沖繩瀨良垣","沖縄県国頭郡恩納村瀬良垣1860-4","","Check-in，住 5 晚（2/11–2/16）"),
+
+    p(2,"","古宇利島","","","古宇利大橋、Heart Rock"),
+    p(2,"","今歸仁城跡","","0980-56-4400","2 月櫻花季尾"),
+    p(2,"","備瀨福木林道","","",""),
+
+    p(3,"","邊戶岬","","","沖繩本島最北端；呢日車程最長，來回約 4.5 小時"),
+    p(3,"","大石林山","","0980-41-8117",""),
+
+    p(4,"","座喜味城跡","","098-958-3141","讀谷村"),
+    p(4,"","Gala 青い海","","098-958-3940","鹽工房"),
+    p(4,"","美國村","","","北谷，行街食嘢睇日落；情人節夜晚氣氛好"),
+
+    p(5,"","濱比嘉島","","","經海中道路入島"),
+    p(5,"","伊計島","","",""),
+    p(5,"","宮城島・果報崖","","",""),
+
+    p(6,"","琉球オリオンホテル那覇國際通り","沖縄県那覇市安里1-2-21","098-866-5533","Check-in，住 3 晚（2/16–2/19）"),
+    p(6,"","國際通","","",""),
+    p(6,"","牧志公設市場","","098-867-6560",""),
+
+    p(7,"","齋場御嶽","","098-949-1899",""),
+    p(7,"","知念岬","","","再去一次，順路"),
+    p(7,"","奧武島","","","食天婦羅"),
+
+    p(8,"","DFS 沖繩","","",""),
+    p(8,"","國際通","","","掃貨；或者去慶良間觀鯨（要預早訂船）"),
+
+    p(9,"18:00","那霸機場（還車）","","","UO827 20:15 起飛，22:15 到香港")
+  ];
+
+  /* ---------- state ---------- */
+  var places = load();
+  var currentDay = initialDay();
+  var editingId = null;
+  var confirmAction = null;
+  var toastTimer = null;
+
+  function uid(){
+    return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalize(list){
+    if (!Array.isArray(list)) return null;
+    var out = [];
+    list.forEach(function(item, i){
+      if (!item || typeof item !== "object") return;
+      var day = parseInt(item.day, 10);
+      var name = String(item.name || "").trim();
+      if (!(day >= 1 && day <= 9) || !name) return;
+      var rawLink = String(item.mapLink || "").trim();
+      out.push({
+        id: /^[A-Za-z0-9_-]{1,64}$/.test(String(item.id || "")) ? String(item.id) : uid(),
+        day: day,
+        time: String(item.time || ""),
+        name: name,
+        address: String(item.address || ""),
+        phone: String(item.phone || ""),
+        mapcode: String(item.mapcode || ""),
+        mapLink: /^https?:\/\//i.test(rawLink) ? rawLink : "",
+        note: String(item.note || ""),
+        done: !!item.done,
+        order: (typeof item.order === "number") ? item.order : i
+      });
+    });
+    return out;
+  }
+
+  function presetPlaces(){
+    return PRESET.map(function(item, i){
+      var copy = {};
+      for (var k in item) copy[k] = item[k];
+      copy.id = uid() + i;
+      copy.order = i;
+      return copy;
+    });
+  }
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        var list = normalize(Array.isArray(data) ? data : data.places);
+        if (list) return list;
+      }
+    } catch (e) { /* fall through to preset */ }
+    return presetPlaces();
+  }
+
+  function save(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({version:1, places:places}));
+    } catch (e) {
+      toast("儲存失敗：瀏覽器空間不足或者唔俾存資料");
+    }
+  }
+
+  function initialDay(){
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((today - TRIP_START) / 86400000);
+    if (diff >= 0 && diff <= 8) return diff + 1;
+    return 1;
+  }
+
+  function tripDayToday(){
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((today - TRIP_START) / 86400000);
+    return (diff >= 0 && diff <= 8) ? diff + 1 : 0;
+  }
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+  function dayPlaces(day){
+    return places.filter(function(x){ return x.day === day; })
+                 .sort(function(a,b){ return a.order - b.order; });
+  }
+  function findPlace(id){
+    for (var i = 0; i < places.length; i++) if (places[i].id === id) return places[i];
+    return null;
+  }
+  function destinationQuery(place){
+    var q = place.name + (place.address ? " " + place.address : " 沖縄県");
+    return encodeURIComponent(q);
+  }
+  function navUrl(place){
+    if (place.mapLink) return place.mapLink;
+    return "https://www.google.com/maps/dir/?api=1&destination=" + destinationQuery(place) + "&travelmode=driving";
+  }
+  function viewUrl(place){
+    return "https://www.google.com/maps/search/?api=1&query=" + destinationQuery(place);
+  }
+  function telHref(phone){
+    return "tel:" + phone.replace(/[^0-9+]/g, "");
+  }
+
+  /* ---------- render ---------- */
+  function renderStatus(){
+    var el = $("trip-status");
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((TRIP_START - today) / 86400000);
+    el.classList.remove("hot");
+    if (diff > 0) {
+      el.textContent = "距離出發仲有 " + diff + " 日";
+    } else if (diff >= -8) {
+      el.textContent = "今日係 Day " + (1 - diff) + "，玩得開心啲！";
+      el.classList.add("hot");
+    } else {
+      el.textContent = "旅程已完成";
+    }
+  }
+
+  function renderTabs(){
+    var todayDay = tripDayToday();
+    $("tabs").innerHTML = DAYS.map(function(d){
+      var count = dayPlaces(d.day).length;
+      var selected = d.day === currentDay;
+      return '<button type="button" role="tab" class="tab" data-day="' + d.day + '"' +
+        ' aria-selected="' + selected + '" aria-label="Day ' + d.day + '，' + d.date + '星期' + d.weekday + '，' + count + ' 個地點">' +
+        "<b>Day " + d.day + (d.day === todayDay ? '<span class="dot" aria-hidden="true"></span>' : "") + "</b>" +
+        "<small>" + d.date.replace("月","/").replace("日","") + "（" + d.weekday + "）</small></button>";
+    }).join("");
+  }
+
+  function cardHtml(place, index, total){
+    var meta = "";
+    if (place.address) meta += '<div class="row"><span class="k">地址</span><span class="v">' + esc(place.address) + "</span></div>";
+    if (place.phone) meta += '<div class="row"><span class="k">電話</span><span class="v">' + esc(place.phone) + "</span></div>";
+    if (place.mapcode) {
+      meta += '<div class="row"><span class="k">Map Code</span><span class="v">' +
+        '<button type="button" class="mapcode-btn" data-action="copy-mapcode" data-id="' + esc(place.id) +
+        '" aria-label="複製 Map Code ' + esc(place.mapcode) + '">' + esc(place.mapcode) + " ⧉ 複製</button></span></div>";
+    }
+    var actions =
+      '<a class="act" href="' + esc(viewUrl(place)) + '" target="_blank" rel="noopener">🗺 睇地圖</a>' +
+      (place.phone ? '<a class="act" href="' + esc(telHref(place.phone)) + '">📞 打電話</a>' : "") +
+      '<button type="button" class="act' + (place.done ? " is-done" : "") + '" data-action="toggle-done" data-id="' + esc(place.id) + '">' +
+        (place.done ? "✓ 已完成" : "○ 標記完成") + "</button>" +
+      '<button type="button" class="act" data-action="edit" data-id="' + esc(place.id) + '">✎ 編輯</button>' +
+      '<button type="button" class="act narrow" data-action="move-up" data-id="' + esc(place.id) + '" aria-label="上移 ' + esc(place.name) + '"' + (index === 0 ? " disabled style=\"opacity:.35\"" : "") + ">↑</button>" +
+      '<button type="button" class="act narrow" data-action="move-down" data-id="' + esc(place.id) + '" aria-label="下移 ' + esc(place.name) + '"' + (index === total - 1 ? " disabled style=\"opacity:.35\"" : "") + ">↓</button>" +
+      '<button type="button" class="act danger" data-action="delete" data-id="' + esc(place.id) + '">刪除</button>';
+
+    return '<article class="card' + (place.done ? " done" : "") + '">' +
+      '<div class="card-top"><span class="seq" aria-hidden="true">' + (index + 1) + "</span>" +
+      "<h3>" + esc(place.name) + "</h3>" +
+      (place.time ? '<span class="time-badge">' + esc(place.time) + "</span>" : "") +
+      (place.done ? '<span class="done-badge">已完成</span>' : "") +
+      "</div>" +
+      (meta ? '<div class="meta">' + meta + "</div>" : "") +
+      (place.note ? '<div class="note">' + esc(place.note) + "</div>" : "") +
+      '<a class="nav-btn" href="' + esc(navUrl(place)) + '" target="_blank" rel="noopener" aria-label="導航去 ' + esc(place.name) + '">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 L19 21 L12 16.5 L5 21 Z" fill="currentColor"/></svg>' +
+        "導航去</a>" +
+      '<div class="actions">' + actions + "</div>" +
+      "</article>";
+  }
+
+  function render(){
+    renderStatus();
+    renderTabs();
+    var info = DAYS[currentDay - 1];
+    var list = dayPlaces(currentDay);
+    var doneCount = list.filter(function(x){ return x.done; }).length;
+    $("day-title").textContent = "Day " + info.day + " · " + info.date + "（" + info.weekday + "）" +
+      (tripDayToday() === currentDay ? " · 今日" : "");
+    $("day-theme").textContent = info.theme;
+    $("day-hotel").textContent = "🏨 " + info.hotel;
+    $("day-count").textContent = list.length + " 個地點";
+    $("progress-bar").style.width = list.length ? Math.round(doneCount / list.length * 100) + "%" : "0%";
+    $("progress-label").textContent = list.length
+      ? "已完成 " + doneCount + " / " + list.length
+      : "";
+    $("list").innerHTML = list.map(function(place, i){ return cardHtml(place, i, list.length); }).join("");
+    $("empty").hidden = list.length > 0;
+  }
+
+  /* ---------- form ---------- */
+  function fillDaySelect(){
+    $("f-day").innerHTML = DAYS.map(function(d){
+      return '<option value="' + d.day + '">Day ' + d.day + " · " + d.date + "（" + d.weekday + "）" + d.theme + "</option>";
+    }).join("");
+  }
+  function openForm(place){
+    editingId = place ? place.id : null;
+    $("form-title").textContent = place ? "編輯地點" : "新增地點";
+    $("f-day").value = place ? place.day : currentDay;
+    $("f-time").value = place ? place.time : "";
+    $("f-name").value = place ? place.name : "";
+    $("f-address").value = place ? place.address : "";
+    $("f-phone").value = place ? place.phone : "";
+    $("f-mapcode").value = place ? place.mapcode : "";
+    $("f-link").value = place ? place.mapLink : "";
+    $("f-note").value = place ? place.note : "";
+    $("form-err").textContent = "";
+    $("form-overlay").classList.add("open");
+    setTimeout(function(){ $("f-name").focus(); }, 50);
+  }
+  function closeForm(){ $("form-overlay").classList.remove("open"); editingId = null; }
+
+  $("place-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = $("f-name").value.trim();
+    var link = $("f-link").value.trim();
+    if (!name) { $("form-err").textContent = "請填地點名稱。"; $("f-name").focus(); return; }
+    if (link && !/^https?:\/\//i.test(link)) {
+      $("form-err").textContent = "Google Map Link 要以 https:// 開頭，或者留空。";
+      $("f-link").focus(); return;
+    }
+    var day = parseInt($("f-day").value, 10);
+    var values = {
+      day: day,
+      time: $("f-time").value,
+      name: name,
+      address: $("f-address").value.trim(),
+      phone: $("f-phone").value.trim(),
+      mapcode: $("f-mapcode").value.trim(),
+      mapLink: link,
+      note: $("f-note").value.trim()
+    };
+    if (editingId) {
+      var place = findPlace(editingId);
+      if (place) {
+        var movedDay = place.day !== day;
+        for (var k in values) place[k] = values[k];
+        if (movedDay) place.order = nextOrder(day);
+        toast("已更新「" + name + "」");
+      }
+    } else {
+      values.id = uid();
+      values.done = false;
+      values.order = nextOrder(day);
+      places.push(values);
+      toast("已加入 Day " + day + "：「" + name + "」");
+    }
+    currentDay = day;
+    save(); closeForm(); render();
+  });
+
+  function nextOrder(day){
+    var list = dayPlaces(day);
+    return list.length ? Math.max.apply(null, list.map(function(x){ return x.order; })) + 1 : 0;
+  }
+
+  /* ---------- confirm ---------- */
+  function askConfirm(title, msg, okText, action){
+    $("confirm-title").textContent = title;
+    $("confirm-msg").textContent = msg;
+    $("confirm-ok").textContent = okText;
+    confirmAction = action;
+    $("confirm-overlay").classList.add("open");
+  }
+  function closeConfirm(){
+    $("confirm-overlay").classList.remove("open");
+    confirmAction = null;
+  }
+  $("confirm-cancel").addEventListener("click", closeConfirm);
+  $("confirm-ok").addEventListener("click", function(){
+    var action = confirmAction;
+    closeConfirm();
+    if (action) action();
+  });
+
+  /* ---------- card / tab actions ---------- */
+  $("tabs").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-day]");
+    if (!btn) return;
+    currentDay = parseInt(btn.getAttribute("data-day"), 10);
+    render();
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+
+  $("list").addEventListener("click", function(ev){
+    var btn = ev.target.closest("[data-action]");
+    if (!btn || btn.disabled) return;
+    var place = findPlace(btn.getAttribute("data-id"));
+    if (!place) return;
+    var action = btn.getAttribute("data-action");
+
+    if (action === "toggle-done") {
+      place.done = !place.done;
+      save(); render();
+      toast(place.done ? "「" + place.name + "」完成 ✓" : "「" + place.name + "」改返未完成");
+    } else if (action === "edit") {
+      openForm(place);
+    } else if (action === "delete") {
+      askConfirm("刪除地點", "確定刪除 Day " + place.day + " 嘅「" + place.name + "」？刪咗冇得復原（除非有 JSON 備份）。", "刪除", function(){
+        places = places.filter(function(x){ return x.id !== place.id; });
+        save(); render();
+        toast("已刪除「" + place.name + "」");
+      });
+    } else if (action === "move-up" || action === "move-down") {
+      var list = dayPlaces(place.day);
+      var idx = list.indexOf(place);
+      var swapIdx = action === "move-up" ? idx - 1 : idx + 1;
+      if (swapIdx < 0 || swapIdx >= list.length) return;
+      var other = list[swapIdx];
+      var tmp = place.order; place.order = other.order; other.order = tmp;
+      if (place.order === other.order) { place.order = swapIdx; other.order = idx; }
+      save(); render();
+    } else if (action === "copy-mapcode") {
+      copyText(place.mapcode, "Map Code 已複製：" + place.mapcode);
+    }
+  });
+
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast(okMsg); }
+      catch (e) { toast("複製唔到，請長按手動複製：" + text); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  $("add-btn").addEventListener("click", function(){ openForm(null); });
+  $("form-cancel").addEventListener("click", closeForm);
+  $("form-overlay").addEventListener("click", function(ev){ if (ev.target === this) closeForm(); });
+  $("confirm-overlay").addEventListener("click", function(ev){ if (ev.target === this) closeConfirm(); });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape") { closeForm(); closeConfirm(); }
+  });
+
+  /* ---------- export / import / reset ---------- */
+  $("export-btn").addEventListener("click", function(){
+    var payload = {
+      app: "okinawa-trip-2027",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      places: places.slice().sort(function(a,b){ return a.day - b.day || a.order - b.order; })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "okinawa-itinerary.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast("已匯出 " + places.length + " 個地點嘅備份");
+  });
+
+  $("import-file").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var list = null;
+      try {
+        var data = JSON.parse(String(reader.result));
+        list = normalize(Array.isArray(data) ? data : data.places);
+      } catch (e) { list = null; }
+      if (!list || !list.length) {
+        toast("匯入失敗：個檔案唔係有效嘅行程 JSON");
+        return;
+      }
+      askConfirm("匯入行程",
+        "檔案入面有 " + list.length + " 個地點。匯入會取代而家全部行程，確定？",
+        "匯入取代",
+        function(){
+          places = list;
+          currentDay = initialDay();
+          save(); render();
+          toast("已匯入 " + list.length + " 個地點");
+        });
+    };
+    reader.onerror = function(){ toast("讀唔到個檔案，請再試一次"); };
+    reader.readAsText(file);
+  });
+
+  $("reset-btn").addEventListener("click", function(){
+    askConfirm("還原預設行程",
+      "會刪走你所有改動，變返最初預填嘅 9 日行程。確定？（建議先匯出備份）",
+      "還原",
+      function(){
+        places = presetPlaces();
+        currentDay = initialDay();
+        save(); render();
+        toast("已還原預設行程");
+      });
+  });
+
+  fillDaySelect();
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
