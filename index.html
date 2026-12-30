@@ -155,11 +155,6 @@
   .sheet-btns .danger-btn{background:var(--danger);border-color:var(--danger);color:#fff}
   @media (prefers-color-scheme: dark){.sheet-btns .danger-btn{color:#1a0505}}
   .confirm-msg{font-size:17px;margin:6px 0 16px;overflow-wrap:anywhere}
-  .steps{margin:0 0 14px;padding-left:22px;color:var(--muted);font-size:14.5px}
-  .steps li{margin-bottom:5px}
-  .steps b{color:var(--ink)}
-  .sheet-btns.wrap{flex-wrap:wrap}
-  .sheet-btns.wrap button{flex:1 1 120px}
 
   .toast{position:fixed;left:50%;transform:translate(-50%,20px);z-index:80;
     bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -184,7 +179,7 @@
     <p class="sub">2027 年 2 月 11–19 日 · 4 大人 · Jeep 自駕</p>
     <div class="hero-meta">
       <span id="trip-status">載入中…</span>
-      <button type="button" id="sync-status" title="撳一下同步；未設定同步時撳入設定">☁ 同步中…</button>
+      <button type="button" id="sync-status" title="撳一下手動同步">☁ 同步中…</button>
       <span>✈ UO820 2/11 07:30 → 11:00 那霸</span>
       <span>✈ UO827 2/19 20:15 → 22:15 香港</span>
     </div>
@@ -218,12 +213,11 @@
 
   <section class="backup">
     <h2>備份同還原</h2>
-    <p>行程會自動同步去 GitHub（kazuyaman211/okinawa2027 嘅 data.json）：手機、電腦、同行朋友開同一個網址就睇到同一份，改邊度都自動上傳，唔使設定。「同步設定」係後備，可以貼自己嘅 token 取代內置嗰個。匯出 JSON 可以做額外備份；匯入會取代現有行程，並同步上 GitHub。</p>
+    <p>行程會自動雲端同步：手機、電腦、同行朋友開同一個網址就睇到同一份，改邊度都自動上傳，唔使登入、唔使設定。匯出 JSON 可以做額外備份；匯入會取代現有行程，並同步上雲端。</p>
     <div class="backup-btns">
       <button type="button" id="export-btn">⬇ 匯出 JSON 備份</button>
       <label for="import-file">⬆ 匯入 JSON</label>
       <input class="visually-hidden" type="file" id="import-file" accept=".json,application/json">
-      <button type="button" id="sync-settings-btn">☁ 同步設定</button>
       <button type="button" class="reset" id="reset-btn">還原預設行程</button>
     </div>
   </section>
@@ -294,33 +288,6 @@
   </div>
 </div>
 
-<!-- sync settings sheet -->
-<div class="overlay" id="token-overlay" role="dialog" aria-modal="true" aria-labelledby="token-title">
-  <div class="sheet">
-    <h2 id="token-title">同步設定</h2>
-    <p class="hint">網站已內置 token，開頁自動同步，唔使設定。呢度係後備：可以貼自己嘅 fine-grained token 取代內置嗰個，只存喺呢部裝置嘅瀏覽器，唔會顯示出嚟。</p>
-    <ol class="steps">
-      <li>去 GitHub → 右上角頭像 → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b></li>
-      <li><b>Repository access</b> 揀 <b>Only select repositories</b>，揀 <b>kazuyaman211/okinawa2027</b></li>
-      <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> 揀 <b>Read and write</b></li>
-      <li>生成後複製 token（github_pat_ 開頭），貼落下面儲存。到期日自己揀，旅行完可以返去 GitHub 刪走。</li>
-    </ol>
-    <p class="hint" id="token-state"></p>
-    <div class="field">
-      <label for="token-input">GitHub Token</label>
-      <input id="token-input" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-    </div>
-    <p class="form-err" id="token-err" role="alert"></p>
-    <div class="sheet-btns wrap">
-      <button type="button" id="token-clear">清除 token</button>
-      <button type="button" id="token-copy-link">🔗 複製同步連結</button>
-      <button type="button" id="token-cancel">取消</button>
-      <button type="button" class="primary" id="token-save">儲存並同步</button>
-    </div>
-    <p class="hint" style="margin:12px 0 0">唔想逐部機打 token：撳「複製同步連結」，send 俾自己喺另一部裝置開，開咗就會自動儲存 token 並同步。條連結入面有 token，唔好 send 俾其他人。</p>
-  </div>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -329,17 +296,10 @@
 
   var STORAGE_KEY = "okinawa-trip-2027-v1";
   var META_KEY = "okinawa-trip-2027-meta-v1";
-  var TOKEN_KEY = "okinawa-trip-2027-gh-token";
-  /* GitHub is the sync backend: itinerary lives in data.json on main.
-     Reading the public repo needs no token; writing uses the Contents
-     API with a fine-grained token the user pastes in sync settings. */
-  var GH_RAW_URL = "https://raw.githubusercontent.com/kazuyaman211/okinawa2027/main/data.json";
-  var GH_API_URL = "https://api.github.com/repos/kazuyaman211/okinawa2027/contents/data.json";
-  var SITE_URL = "https://kazuyaman211.github.io/okinawa2027/";
-  /* placeholder: replaced with the real fine-grained token when the
-     site is published to GitHub, so sync works with no user setup.
-     A token pasted in sync settings (localStorage) takes priority. */
-  const SYNC_TOKEN = "__GITHUB_SYNC_TOKEN__";
+  /* Cloud sync backend: a no-login JSON blob. GET returns
+     {data: <itinerary array or null>, updated_at: <ISO or null>};
+     PUT the same shape to overwrite. No account needed. */
+  var SYNC_URL = "https://superjsonblob.com/api/jsonBlob/1e1bc6eb-c692-4e89-9093-63696d3da9e1";
   var TRIP_START = new Date(2027, 1, 11); // 2027-02-11 local
 
   var DAYS = [
@@ -403,7 +363,7 @@
   /* cloud sync state */
   var initialSyncDone = false;  // first GET finished (success or failure)
   var editedBeforeSync = false; // user edited before first GET returned
-  var syncDirty = loadDirty();  // local changes not yet confirmed on GitHub
+  var syncDirty = loadDirty();  // local changes not yet confirmed in the cloud
   var syncTimer = null;
   var fetching = false;
   var pushInFlight = false;
@@ -470,17 +430,16 @@
     }
   }
 
-  /* every user change: save locally, then push to GitHub (debounced) */
+  /* every user change: save locally, then push to the cloud (debounced) */
   function save(){
     saveLocal();
     syncDirty = true;
     persistDirty();
     if (!initialSyncDone) { editedBeforeSync = true; return; }
-    if (!getToken()) { setSyncStatus("unset"); return; }
     scheduleSync();
   }
 
-  /* ---------- cloud sync (GitHub repo data.json) ---------- */
+  /* ---------- cloud sync (superjsonblob) ---------- */
   function fmtTime(d){
     function pad(n){ return (n < 10 ? "0" : "") + n; }
     return pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -489,27 +448,12 @@
   function setSyncStatus(state, when){
     var el = document.getElementById("sync-status");
     if (!el) return;
-    el.classList.toggle("sync-offline", state === "offline" || state === "unset");
+    el.classList.toggle("sync-offline", state === "offline");
     if (state === "syncing") el.textContent = "☁ 同步中…";
-    else if (state === "waiting") el.textContent = "☁ 等待首次上傳";
-    else if (state === "unset") el.textContent = "☁ 未設定同步（撳入設定）";
     else if (state === "offline") el.textContent = "☁ 離線（用緊本地資料）";
     else el.textContent = "☁ 已同步" + (when && !isNaN(when) ? " " + fmtTime(when) : "");
   }
 
-  /* user-pasted token (localStorage) wins; otherwise the built-in
-     SYNC_TOKEN. The unreplaced placeholder is not a real token
-     (real ones start github_pat_/ghp_/...), so it counts as unset. */
-  function userToken(){
-    try { return (localStorage.getItem(TOKEN_KEY) || "").trim(); }
-    catch (e) { return ""; }
-  }
-  function builtinToken(){
-    return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(SYNC_TOKEN) ? SYNC_TOKEN : "";
-  }
-  function getToken(){
-    return userToken() || builtinToken();
-  }
   function loadDirty(){
     try {
       var meta = JSON.parse(localStorage.getItem(META_KEY) || "{}");
@@ -561,74 +505,22 @@
   }
 
   function scheduleSync(){
-    if (!getToken()) { setSyncStatus("unset"); return; }
     setSyncStatus("syncing");
     clearTimeout(syncTimer);
     syncTimer = setTimeout(pushCloud, 800);
   }
 
-  /* base64 of UTF-8 bytes, chunked so Chinese text survives btoa */
-  function base64Utf8(str){
-    var bin;
-    if (window.TextEncoder) {
-      var bytes = new TextEncoder().encode(str);
-      bin = "";
-      var CHUNK = 0x8000;
-      for (var i = 0; i < bytes.length; i += CHUNK) {
-        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
-      }
-    } else {
-      bin = unescape(encodeURIComponent(str));
-    }
-    return btoa(bin);
-  }
-
-  function ghHeaders(token){
-    return {
-      "Authorization": "Bearer " + token,
-      "Accept": "application/vnd.github+json"
-    };
-  }
-
-  /* current data.json sha on main, or null when the file does not exist */
-  function fetchSha(token){
-    return fetchWithTimeout(GH_API_URL + "?ref=main", {headers: ghHeaders(token)})
-    .then(function(r){
-      if (r.status === 404) return null;
-      if (!r.ok) throw httpError(r.status);
-      return r.json().then(function(j){ return (j && j.sha) ? j.sha : null; });
-    });
-  }
-
   function pushCloud(){
-    var token = getToken();
-    if (!token) { setSyncStatus("unset"); return; }
     if (pushInFlight) { pushQueued = true; return; }
     pushInFlight = true;
     pushQueued = false;
     setSyncStatus("syncing");
     var snapshot = canonical(places);
     var updatedAt = new Date().toISOString();
-    var content = base64Utf8(JSON.stringify({data: places, updated_at: updatedAt}, null, 2));
-
-    function put(sha){
-      var body = {message: "Update itinerary", content: content, branch: "main"};
-      if (sha) body.sha = sha;
-      var headers = ghHeaders(token);
-      headers["Content-Type"] = "application/json";
-      return fetchWithTimeout(GH_API_URL, {
-        method: "PUT", headers: headers, body: JSON.stringify(body)
-      });
-    }
-
-    fetchSha(token).then(function(sha){
-      return put(sha).then(function(r){
-        if ((r.status === 409 || r.status === 422) && sha) {
-          /* sha went stale (another device pushed): refetch and retry once */
-          return fetchSha(token).then(function(sha2){ return put(sha2); });
-        }
-        return r;
-      });
+    fetchWithTimeout(SYNC_URL, {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({data: places, updated_at: updatedAt})
     }).then(function(r){
       if (!r.ok) throw httpError(r.status);
       if (canonical(places) === snapshot) {
@@ -637,11 +529,8 @@
       }
       if (syncDirty) scheduleSync();
       else setSyncStatus("synced", new Date(updatedAt));
-    }).catch(function(err){
+    }).catch(function(){
       setSyncStatus("offline");
-      if (err && (err.status === 401 || err.status === 403)) {
-        toast("GitHub Token 無效或者冇寫入權限，請檢查「同步設定」");
-      }
     }).then(function(){
       pushInFlight = false;
       if (pushQueued) { pushQueued = false; pushCloud(); }
@@ -653,10 +542,9 @@
     fetching = true;
     lastFetchAt = Date.now();
     setSyncStatus("syncing");
-    /* public repo: raw read needs no token; timestamp busts CDN cache */
-    fetchWithTimeout(GH_RAW_URL + "?t=" + Date.now(), {method: "GET", cache: "no-store"})
-    .then(function(r){
-      if (r.status === 404) return null; // no cloud data yet
+    fetchWithTimeout(SYNC_URL, {
+      method: "GET", cache: "no-store", headers: {"Accept": "application/json"}
+    }).then(function(r){
       if (!r.ok) throw httpError(r.status);
       return r.json();
     }).then(function(res){
@@ -667,11 +555,10 @@
       }
       if (cloudList) {
         if (editedBeforeSync || syncDirty) {
-          /* local edits not on GitHub yet: upload them instead of
+          /* local edits not in the cloud yet: upload them instead of
              clobbering them with the cloud copy */
           editedBeforeSync = false;
-          if (getToken()) pushCloud();
-          else setSyncStatus("unset");
+          pushCloud();
         } else {
           if (canonical(cloudList) !== canonical(places)) {
             places = cloudList;
@@ -680,44 +567,25 @@
           }
           syncDirty = false;
           persistDirty();
-          /* read-only without a token is not "synced": edits cannot upload */
-          if (getToken()) setSyncStatus("synced", res.updated_at ? new Date(res.updated_at) : null);
-          else setSyncStatus("unset");
+          setSyncStatus("synced", res.updated_at ? new Date(res.updated_at) : null);
         }
       } else if (editedBeforeSync || syncDirty || !isPresetList(places)) {
-        /* no data.json yet: seed GitHub with this device's itinerary
-           (e.g. places added on the phone before sync existed) */
+        /* cloud is still empty (data: null): seed it with this device's
+           itinerary (e.g. places added on the phone before sync existed) */
         editedBeforeSync = false;
-        if (getToken()) pushCloud();
-        else setSyncStatus("unset");
+        pushCloud();
       } else {
-        /* no cloud data and this device only has the untouched preset:
+        /* cloud empty and this device only has the untouched preset:
            don't seed yet, so another device's unsynced additions are not
            clobbered; the first edit here uploads the full itinerary */
-        setSyncStatus(getToken() ? "waiting" : "unset", null);
+        setSyncStatus("synced", null);
       }
     }).catch(function(){
       initialSyncDone = true;
-      setSyncStatus(getToken() ? "offline" : "unset");
+      setSyncStatus("offline");
     }).then(function(){
       fetching = false;
     });
-  }
-
-  /* sync link: #sync=<token> stores the token, then the fragment is
-     scrubbed from the address bar so it is not left lying around */
-  function consumeSyncFragment(){
-    var m = /(?:^#|&)sync=([^&]+)/.exec(location.hash || "");
-    if (!m) return false;
-    var token = m[1];
-    try { token = decodeURIComponent(token); } catch (e) { /* keep raw */ }
-    token = token.trim();
-    try { history.replaceState(null, "", location.pathname + location.search); }
-    catch (e) { /* non-fatal */ }
-    if (!token) return false;
-    try { localStorage.setItem(TOKEN_KEY, token); }
-    catch (e) { return false; }
-    return true;
   }
 
   function initialDay(){
@@ -1003,7 +871,7 @@
   $("form-overlay").addEventListener("click", function(ev){ if (ev.target === this) closeForm(); });
   $("confirm-overlay").addEventListener("click", function(ev){ if (ev.target === this) closeConfirm(); });
   document.addEventListener("keydown", function(ev){
-    if (ev.key === "Escape") { closeForm(); closeConfirm(); closeTokenSettings(); }
+    if (ev.key === "Escape") { closeForm(); closeConfirm(); }
   });
 
   /* ---------- export / import / reset ---------- */
@@ -1042,7 +910,7 @@
         return;
       }
       askConfirm("匯入行程",
-        "檔案入面有 " + list.length + " 個地點。匯入會取代而家全部行程，並同步上 GitHub（要已設定 token），確定？",
+        "檔案入面有 " + list.length + " 個地點。匯入會取代而家全部行程，並同步上雲端，確定？",
         "匯入取代",
         function(){
           places = list;
@@ -1057,7 +925,7 @@
 
   $("reset-btn").addEventListener("click", function(){
     askConfirm("還原預設行程",
-      "會刪走你所有改動，變返最初預填嘅 9 日行程，並同步上 GitHub（要已設定 token），其他裝置都會變返預設。確定？（建議先匯出備份）",
+      "會刪走你所有改動，變返最初預填嘅 9 日行程，並同步上雲端，其他裝置都會變返預設。確定？（建議先匯出備份）",
       "還原",
       function(){
         places = presetPlaces();
@@ -1067,78 +935,11 @@
       });
   });
 
-  /* tap sync status: open settings when no token, else retry sync;
-     refresh from GitHub when returning to the page */
+  /* tap sync status to retry: push pending edits, else re-pull;
+     also refresh from the cloud when returning to the page */
   $("sync-status").addEventListener("click", function(){
-    if (!getToken()) { openTokenSettings(); return; }
     if (syncDirty && initialSyncDone) { clearTimeout(syncTimer); pushCloud(); }
     else fetchCloud();
-  });
-
-  /* ---------- sync settings (GitHub token) ---------- */
-  function openTokenSettings(){
-    var own = userToken();
-    var has = !!getToken();
-    $("token-input").value = "";
-    $("token-input").placeholder = own
-      ? "已設定自訂 token（貼新嘅可取代）"
-      : (has ? "已用內置 token（可貼自己嘅取代）" : "github_pat_…");
-    $("token-state").textContent = own
-      ? "呢部裝置已設定自訂 token，改動會自動上傳去 GitHub。"
-      : (has
-        ? "網站已內置 token，開頁自動同步，唔使設定；呢度可以貼自己嘅 token 取代。"
-        : "未設定同步：可以睇行程，但改動只會存喺本地，唔會上傳。");
-    $("token-clear").style.display = own ? "" : "none";
-    $("token-err").textContent = "";
-    $("token-overlay").classList.add("open");
-    setTimeout(function(){ $("token-input").focus(); }, 50);
-  }
-  function closeTokenSettings(){
-    $("token-overlay").classList.remove("open");
-    $("token-input").value = "";
-  }
-  $("sync-settings-btn").addEventListener("click", openTokenSettings);
-  $("token-cancel").addEventListener("click", closeTokenSettings);
-  $("token-overlay").addEventListener("click", function(ev){
-    if (ev.target === this) closeTokenSettings();
-  });
-  $("token-save").addEventListener("click", function(){
-    var value = $("token-input").value.trim();
-    if (!value) {
-      if (getToken()) { closeTokenSettings(); return; }
-      $("token-err").textContent = "請貼入 token，或者撳取消。";
-      $("token-input").focus();
-      return;
-    }
-    try { localStorage.setItem(TOKEN_KEY, value); }
-    catch (e) {
-      $("token-err").textContent = "儲存失敗：瀏覽器唔俾存資料。";
-      return;
-    }
-    closeTokenSettings();
-    toast("已儲存 token，同步緊…");
-    fetchCloud();
-  });
-  $("token-clear").addEventListener("click", function(){
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ }
-    closeTokenSettings();
-    if (getToken()) {
-      toast("已清除自訂 token，改用內置 token 繼續同步");
-      fetchCloud();
-    } else {
-      setSyncStatus("unset");
-      toast("已清除呢部裝置嘅 token，改動唔會再上傳");
-    }
-  });
-  $("token-copy-link").addEventListener("click", function(){
-    var token = $("token-input").value.trim() || getToken();
-    if (!token) {
-      $("token-err").textContent = "請先貼入 token，先可以複製同步連結。";
-      $("token-input").focus();
-      return;
-    }
-    var link = SITE_URL + "#sync=" + encodeURIComponent(token);
-    copyText(link, "同步連結已複製，喺另一部裝置開就自動同步");
   });
 
   function maybeRefresh(){
@@ -1153,11 +954,9 @@
   });
   window.addEventListener("focus", maybeRefresh);
 
-  var tokenFromLink = consumeSyncFragment();
   fillDaySelect();
   saveLocal();
   render();
-  if (tokenFromLink) toast("已由同步連結設定 token，同步緊…");
   fetchCloud();
 })();
 </script>
