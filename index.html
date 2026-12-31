@@ -934,7 +934,7 @@
     } else if (action === "delete") {
       var pw = window.prompt("刪除項目要輸入密碼：");
       if (pw === null) return;
-      if (pw !== "fontseon") { toast("密碼錯誤，冇刪除"); return; }
+      if (pw !== "dondelete") { toast("密碼錯誤，冇刪除"); return; }
       askConfirm("刪除地點", "確定刪除 Day " + place.day + " 嘅「" + place.name + "」？刪咗冇得復原（除非有 JSON 備份）。", "刪除", function(){
         places = places.filter(function(x){ return x.id !== place.id; });
         save(); render();

@@ -96,7 +96,7 @@ function save(){fetch(ENDPOINT,{method:"PUT",headers:{"Content-Type":"applicatio
 ["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simKazu","simCan"].forEach(function(id){$(id).addEventListener("input",function(){state[id]=$(id).value;render();queueSave()})});
 $("addExp").onclick=function(){var item=$("expItem").value.trim(),amt=$("expAmt").value;if(!item||!amt){alert("填項目同金額先");return}state.expenses.push({date:$("expDate").value,item:item,amount:amt});$("expItem").value="";$("expAmt").value="";render();queueSave()};
 $("pwCancel").onclick=function(){$("pwBox").style.display="none";pendingDel=null};
-$("pwOk").onclick=function(){if($("pwInput").value!=="fontseon"){$("pwErr").textContent="密碼錯誤，冇刪除";return}$("pwBox").style.display="none";if(pendingDel!==null)state.expenses.splice(pendingDel,1);pendingDel=null;render();queueSave()};
+$("pwOk").onclick=function(){if($("pwInput").value!=="dondelete"){$("pwErr").textContent="密碼錯誤，冇刪除";return}$("pwBox").style.display="none";if(pendingDel!==null)state.expenses.splice(pendingDel,1);pendingDel=null;render();queueSave()};
 $("expDate").value=new Date().toISOString().slice(0,10);
 contribHTML();render();
 fetch(ENDPOINT).then(function(r){return r.json()}).then(function(d){if(d&&d.data){state=Object.assign(state,d.data);contribHTML();render()}$("sync").textContent="☁ 已同步"}).catch(function(){$("sync").textContent="☁ 離線（用緊本地資料）"});
