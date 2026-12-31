@@ -14,13 +14,14 @@ h1{margin:0;font-size:30px}.sub{color:#bfe0e8}.wrap{max-width:880px;margin:auto;
 a.back{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;margin-top:10px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(7,59,76,.08)}
 h2{margin:0 0 12px;font-size:20px}.grid{display:grid;gap:12px}@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){h1{font-size:25px}section{padding:13px}.row label{min-width:100%}input[type=number]{width:100%;flex:1}select{width:100%}td,th{padding:7px 3px;font-size:14px}.big{font-size:22px}}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{flex:1;min-width:150px;font-weight:600}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
 input[type=number]{width:140px}select{width:140px}
 button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--sea2);color:#fff;font-weight:700;cursor:pointer}
 button.danger{background:var(--coral);padding:7px 11px}
 .total{font-size:18px;font-weight:800}.muted{color:var(--muted)}
-table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+table{width:100%;border-collapse:collapse}.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}td input,td select{width:100%;min-width:86px;padding:8px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
 .big{font-size:26px;font-weight:900;color:var(--sea2)}@media(prefers-color-scheme:dark){.big{color:var(--teal)}}
 #sync{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
 </style></head><body>
@@ -28,13 +29,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1p
 <button id="sync" type="button">☁ 同步中…</button> <a class="back" href="index.html">← 返行程</a></div></header>
 <div class="wrap">
 <section><h2>🏨 酒店</h2>
-<table>
+<div class="table-wrap"><table>
 <tr><th style="width:38%">酒店名</th><th></th><th>¥</th><th>$</th><th>支付方式</th></tr>
-<tr><td rowspan="2"><b>BEB5 沖繩瀨良垣</b><br><span class="muted">2/11–2/16 · 5晚</span></td><td>Kazu</td><td><input type="number" id="bebKazuYen" min="0" style="width:120px"></td><td><input type="number" id="bebKazuHkd" min="0" step="0.01" style="width:120px"></td><td><select id="bebKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td>Can</td><td><input type="number" id="bebCanYen" min="0" style="width:120px"></td><td><input type="number" id="bebCanHkd" min="0" step="0.01" style="width:120px"></td><td><select id="bebCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td rowspan="2"><b>琉球オリオンホテル那覇国際通り</b><br><span class="muted">2/16–2/19 · 3晚</span></td><td>Kazu</td><td><input type="number" id="oriKazuYen" min="0" style="width:120px"></td><td><input type="number" id="oriKazuHkd" min="0" step="0.01" style="width:120px"></td><td><select id="oriKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td>Can</td><td><input type="number" id="oriCanYen" min="0" style="width:120px"></td><td><input type="number" id="oriCanHkd" min="0" step="0.01" style="width:120px"></td><td><select id="oriCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-</table>
+<tr><td rowspan="2"><b>BEB5 沖繩瀨良垣</b><br><span class="muted">2/11–2/16 · 5晚</span></td><td>Kazu</td><td><input type="number" id="bebKazuYen" min="0"></td><td><input type="number" id="bebKazuHkd" min="0" step="0.01"></td><td><select id="bebKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="bebCanYen" min="0"></td><td><input type="number" id="bebCanHkd" min="0" step="0.01"></td><td><select id="bebCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td rowspan="2"><b>琉球オリオンホテル那覇国際通り</b><br><span class="muted">2/16–2/19 · 3晚</span></td><td>Kazu</td><td><input type="number" id="oriKazuYen" min="0"></td><td><input type="number" id="oriKazuHkd" min="0" step="0.01"></td><td><select id="oriKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="oriCanYen" min="0"></td><td><input type="number" id="oriCanHkd" min="0" step="0.01"></td><td><select id="oriCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+</table></div>
 <p class="total" id="hotelTotal"></p><p class="muted" id="hotelSplit"></p></section>
 
 <section><h2>🚙 租車 · 保險 · 機票 · 數據卡</h2><div class="grid">
