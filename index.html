@@ -204,6 +204,7 @@
     <div class="day-head">
       <h2 id="day-title"></h2>
       <span class="theme" id="day-theme"></span>
+      <span class="meet" id="day-meet" style="display:block;font-size:15px;font-weight:700;margin-top:4px"></span>
     </div>
     <div class="day-sub">
       <span id="day-hotel"></span>
@@ -314,15 +315,15 @@
   var TRIP_START = new Date(2027, 1, 11); // 2027-02-11 local
 
   var DAYS = [
-    {day:1, date:"2月11日", weekday:"四", theme:"到埗 → 恩納", hotel:"住宿：BEB5 沖繩瀨良垣"},
-    {day:2, date:"2月12日", weekday:"五", theme:"古宇利島", hotel:"住宿：BEB5 沖繩瀨良垣"},
-    {day:3, date:"2月13日", weekday:"六", theme:"不良一族尋愛記2聖地巡禮", hotel:"住宿：BEB5 沖繩瀨良垣"},
-    {day:4, date:"2月14日", weekday:"日", theme:"中部西岸＋美國村", hotel:"住宿：BEB5 沖繩瀨良垣"},
-    {day:5, date:"2月15日", weekday:"一", theme:"琉球創世神話天神阿摩美久の墓 電影男兒當入樽取景地", hotel:"住宿：BEB5 沖繩瀨良垣"},
-    {day:6, date:"2月16日", weekday:"二", theme:"首里城", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
-    {day:7, date:"2月17日", weekday:"三", theme:"南部", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
-    {day:8, date:"2月18日", weekday:"四", theme:"那霸自由日", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
-    {day:9, date:"2月19日", weekday:"五", theme:"回程", hotel:"UO827 20:15 起飛"}
+    {day:1, date:"2月11日", weekday:"四", theme:"到埗 → 恩納", meet:"04:30 香港機場集合", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:2, date:"2月12日", weekday:"五", theme:"古宇利島", meet:"10:00 BEB5 大堂集合出發", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:3, date:"2月13日", weekday:"六", theme:"不良一族尋愛記2聖地巡禮", meet:"09:00 BEB5 大堂集合出發", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:4, date:"2月14日", weekday:"日", theme:"中部西岸＋美國村", meet:"10:00 BEB5 大堂集合出發", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:5, date:"2月15日", weekday:"一", theme:"琉球創世神話天神阿摩美久の墓 電影男兒當入樽取景地", meet:"09:30 BEB5 大堂集合出發", hotel:"住宿：BEB5 沖繩瀨良垣"},
+    {day:6, date:"2月16日", weekday:"二", theme:"首里城", meet:"10:45 BEB5 大堂集合退房", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:7, date:"2月17日", weekday:"三", theme:"南部", meet:"09:00 酒店大堂集合出發", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:8, date:"2月18日", weekday:"四", theme:"那霸自由日", meet:"10:00 酒店大堂集合（上午自由活動，12:00午餐）", hotel:"住宿：琉球オリオンホテル那覇國際通り"},
+    {day:9, date:"2月19日", weekday:"五", theme:"回程", meet:"10:00 酒店大堂集合退房", hotel:"UO827 20:15 起飛"}
   ];
 
   function p(day, time, name, address, phone, note){
@@ -789,6 +790,7 @@
     $("day-title").textContent = "Day " + info.day + " · " + info.date + "（" + info.weekday + "）" +
       (tripDayToday() === currentDay ? " · 今日" : "");
     $("day-theme").textContent = info.theme;
+    $("day-meet").textContent = info.meet ? "🕘 集合時間：" + info.meet : "";
     $("day-hotel").textContent = "🏨 " + info.hotel;
     $("day-count").textContent = list.length + " 個地點";
     $("progress-bar").style.width = list.length ? Math.round(doneCount / list.length * 100) + "%" : "0%";
