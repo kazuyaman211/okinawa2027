@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>沖繩行程洗費｜2027</title>
+<style>
+:root{--bg:#e9f1f2;--card:#fff;--ink:#10262e;--muted:#5b737c;--sea:#073b4c;--sea2:#0b556e;--teal:#0e7c86;--coral:#e85d3d;--line:#cfdde1;--chip:#e3eef0;--ok:#1d7a4f}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1a20;--card:#152a33;--ink:#eef7f9;--muted:#a9c2ca;--line:#2a4753;--chip:#1d3944}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--sea);color:#fff}.inner{max-width:880px;margin:auto;padding:24px 14px 20px}
+h1{margin:0;font-size:30px}.sub{color:#bfe0e8}.wrap{max-width:880px;margin:auto;padding:14px 14px 48px}
+a.back{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;margin-top:10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(7,59,76,.08)}
+h2{margin:0 0 12px;font-size:20px}.grid{display:grid;gap:12px}@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{flex:1;min-width:150px;font-weight:600}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px}
+input[type=number]{width:140px}select{width:140px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:var(--sea2);color:#fff;font-weight:700;cursor:pointer}
+button.danger{background:var(--coral);padding:7px 11px}
+.total{font-size:18px;font-weight:800}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+.big{font-size:26px;font-weight:900;color:var(--sea2)}@media(prefers-color-scheme:dark){.big{color:var(--teal)}}
+#sync{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+</style></head><body>
+<header><div class="inner"><h1>💰 沖繩行程洗費</h1><p class="sub">2027 年 2 月 11–19 日 · Kazu、Enishi、Can、Hung</p>
+<button id="sync" type="button">☁ 同步中…</button> <a class="back" href="index.html">← 返行程</a></div></header>
+<div class="wrap">
+<section><h2>🏨 酒店</h2>
+<table>
+<tr><th style="width:38%">酒店名</th><th></th><th>¥</th><th>$</th><th>支付方式</th></tr>
+<tr><td rowspan="2"><b>BEB5 沖繩瀨良垣</b><br><span class="muted">2/11–2/16 · 5晚</span></td><td>Kazu</td><td><input type="number" id="bebKazuYen" min="0" style="width:120px"></td><td><input type="number" id="bebKazuHkd" min="0" step="0.01" style="width:120px"></td><td><select id="bebKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="bebCanYen" min="0" style="width:120px"></td><td><input type="number" id="bebCanHkd" min="0" step="0.01" style="width:120px"></td><td><select id="bebCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td rowspan="2"><b>琉球オリオンホテル那覇国際通り</b><br><span class="muted">2/16–2/19 · 3晚</span></td><td>Kazu</td><td><input type="number" id="oriKazuYen" min="0" style="width:120px"></td><td><input type="number" id="oriKazuHkd" min="0" step="0.01" style="width:120px"></td><td><select id="oriKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="oriCanYen" min="0" style="width:120px"></td><td><input type="number" id="oriCanHkd" min="0" step="0.01" style="width:120px"></td><td><select id="oriCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+</table>
+<p class="total" id="hotelTotal"></p><p class="muted" id="hotelSplit"></p></section>
+
+<section><h2>🚙 租車 · 保險 · 機票 · 數據卡</h2><div class="grid">
+<div class="row"><label>Okigo 4WD沖 沖繩租車專門店（HK$）</label><input type="number" id="rental" min="0"></div>
+<div class="row"><label>FWD 旅行保險（HK$）<br><small class="muted" id="insPerHead"></small></label><input type="number" id="insurance" min="0" step="0.01"></div>
+<div class="row"><label>Kazu + Enishi 機票（HK$）</label><input type="number" id="flightKE" min="0" step="0.01"></div>
+<div class="row"><label>Can + Hung 機票（HK$）</label><input type="number" id="flightCH" min="0" step="0.01"></div>
+<div class="row"><label>數據卡（HK$）</label><input type="number" id="simCard" min="0" step="0.01"></div>
+</div><p class="total" id="bigTotal"></p></section>
+
+<section><h2>👛 疊水阿公</h2>
+<p class="muted">Enishi 同 Can 入金，食飯、買門票就用疊水阿公結帳。</p>
+<div class="grid" id="contrib"></div>
+<p>疊水阿公總收入：<b id="walletIn"></b>　已用：<b id="walletOut"></b></p>
+<p>疊水阿公結餘<br><span class="big" id="walletBal"></span></p>
+<p class="muted" id="perHead"></p></section>
+
+<section><h2>🧾 疊水阿公支出紀錄</h2>
+<div class="row"><input type="date" id="expDate"><input type="text" id="expItem" placeholder="項目（例如：晚餐、門票）" style="flex:1;min-width:160px"><input type="number" id="expAmt" placeholder="金額 ¥" min="0"><button id="addExp" type="button">＋ 加入</button></div>
+<table><thead><tr><th>日期</th><th>項目</th><th>金額 ¥</th><th></th></tr></thead><tbody id="expList"></tbody></table>
+</section>
+</div>
+<div id="pwBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:50">
+<div style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(92vw,360px)">
+<h3 style="margin:0 0 10px">刪除項目要輸入密碼</h3>
+<input type="password" id="pwInput" style="width:100%" autocomplete="off">
+<p id="pwErr" style="color:var(--coral);min-height:20px"></p>
+<div class="row"><button type="button" id="pwCancel" style="background:var(--muted)">取消</button><button type="button" id="pwOk" class="danger">刪除</button></div>
+</div></div>
+<script>
+var ENDPOINT="https://okinawa2027-sync-default-rtdb.asia-southeast1.firebasedatabase.app/expenses.json";
+var PEOPLE=["Enishi","Can"];
+var state={bebKazuYen:159390,bebKazuHkd:'',bebKazuPay:'Credit Card',bebCanYen:171340,bebCanHkd:'',bebCanPay:'Credit Card',oriKazuYen:62940,oriKazuHkd:'',oriKazuPay:'Credit Card',oriCanYen:64907,oriCanHkd:'',oriCanPay:'Cash',rental:9000,rentalPay:"Cash",insurance:953.23,flightKE:"",flightCH:"",simCard:"",contrib:{Enishi:"",Can:""},expenses:[]};
+var timer=null,pendingDel=null;
+function $(id){return document.getElementById(id)}
+function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
+function fmt(n,c){return c+" "+Math.round(n).toLocaleString("en-US")}
+function contribHTML(){$("contrib").innerHTML=PEOPLE.map(function(p){return '<div class="row"><label>'+p+' 入金（¥）</label><input type="number" min="0" data-person="'+p+'" value="'+(state.contrib[p]||"")+'"></div>'}).join("");
+document.querySelectorAll("[data-person]").forEach(function(el){el.addEventListener("input",function(){state.contrib[el.dataset.person]=el.value;render();queueSave()})})}
+function render(){
+["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simCard"].forEach(function(id){if(document.activeElement!==$(id))$(id).value=state[id]??""});
+var hotelYen=num(state.bebKazuYen)+num(state.bebCanYen)+num(state.oriKazuYen)+num(state.oriCanYen);var hotelHkd=num(state.bebKazuHkd)+num(state.bebCanHkd)+num(state.oriKazuHkd)+num(state.oriCanHkd);$("hotelTotal").textContent="酒店總計："+fmt(hotelYen,"¥")+(hotelHkd?" / HK$ "+hotelHkd.toLocaleString("en-US",{minimumFractionDigits:2}):"");
+var kY=num(state.bebKazuYen)+num(state.oriKazuYen),kH=num(state.bebKazuHkd)+num(state.oriKazuHkd),cY=num(state.bebCanYen)+num(state.oriCanYen),cH=num(state.bebCanHkd)+num(state.oriCanHkd);
+$("hotelSplit").textContent="Kazu 酒店總支出："+fmt(kY,"¥")+(kH?" / HK$ "+kH.toFixed(2):"")+"　·　Can 酒店總支出："+fmt(cY,"¥")+(cH?" / HK$ "+cH.toFixed(2):"");var yen=hotelYen;
+var hkd=num(state.rental)+num(state.insurance)+num(state.flightKE)+num(state.flightCH)+num(state.simCard);
+$("insPerHead").textContent="(每人 HK$ "+(num(state.insurance)/4).toFixed(2)+")";$("bigTotal").textContent="大項總計："+fmt(yen,"¥")+" ＋ HK$ "+hkd.toLocaleString("en-US",{minimumFractionDigits:2});
+var win=PEOPLE.reduce(function(s,p){return s+num(state.contrib[p])},0);
+var wout=state.expenses.reduce(function(s,e){return s+num(e.amount)},0);
+$("walletIn").textContent=fmt(win,"¥");$("walletOut").textContent=fmt(wout,"¥");
+$("walletBal").textContent=fmt(win-wout,"¥");
+$("perHead").textContent=wout?("疊水阿公已用平均每人 "+fmt(wout/4,"¥")):"";
+$("expList").innerHTML=state.expenses.map(function(e,i){return "<tr><td>"+(e.date||"")+"</td><td>"+e.item+"</td><td>"+fmt(num(e.amount),"¥")+'</td><td><button class="danger" data-del="'+i+'">刪除</button></td></tr>'}).join("")||'<tr><td colspan="4" class="muted">未有支出</td></tr>';
+document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){pendingDel=+b.dataset.del;$("pwBox").style.display="flex";$("pwInput").value="";$("pwInput").focus()}});
+}
+function queueSave(){$("sync").textContent="☁ 同步中…";clearTimeout(timer);timer=setTimeout(save,700)}
+function save(){fetch(ENDPOINT,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:state,updated_at:new Date().toISOString()})}).then(function(r){$("sync").textContent=r.ok?"☁ 已同步":"☁ 離線"}).catch(function(){$("sync").textContent="☁ 離線"})}
+["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simCard"].forEach(function(id){$(id).addEventListener("input",function(){state[id]=$(id).value;render();queueSave()})});
+$("addExp").onclick=function(){var item=$("expItem").value.trim(),amt=$("expAmt").value;if(!item||!amt){alert("填項目同金額先");return}state.expenses.push({date:$("expDate").value,item:item,amount:amt});$("expItem").value="";$("expAmt").value="";render();queueSave()};
+$("pwCancel").onclick=function(){$("pwBox").style.display="none";pendingDel=null};
+$("pwOk").onclick=function(){if($("pwInput").value!=="fontseon"){$("pwErr").textContent="密碼錯誤，冇刪除";return}$("pwBox").style.display="none";if(pendingDel!==null)state.expenses.splice(pendingDel,1);pendingDel=null;render();queueSave()};
+$("expDate").value=new Date().toISOString().slice(0,10);
+contribHTML();render();
+fetch(ENDPOINT).then(function(r){return r.json()}).then(function(d){if(d&&d.data){state=Object.assign(state,d.data);contribHTML();render()}$("sync").textContent="☁ 已同步"}).catch(function(){$("sync").textContent="☁ 離線（用緊本地資料）"});
+</script></body></html>
