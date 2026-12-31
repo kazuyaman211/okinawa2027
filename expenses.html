@@ -28,16 +28,6 @@ table{width:100%;border-collapse:collapse}.table-wrap{overflow-x:auto;-webkit-ov
 <header><div class="inner"><h1>💰 沖繩行程洗費</h1><p class="sub">2027 年 2 月 11–19 日 · Kazu、Enishi、Can、Hung</p>
 <button id="sync" type="button">☁ 同步中…</button> <a class="back" href="index.html">← 返行程</a></div></header>
 <div class="wrap">
-<section><h2>🏨 酒店</h2>
-<div class="table-wrap"><table>
-<tr><th style="width:38%">酒店名</th><th></th><th>¥</th><th>$</th><th>支付方式</th></tr>
-<tr><td rowspan="2"><b>BEB5 沖繩瀨良垣</b><br><span class="muted">2/11–2/16 · 5晚</span></td><td>Kazu</td><td><input type="number" id="bebKazuYen" min="0"></td><td><input type="number" id="bebKazuHkd" min="0" step="0.01"></td><td><select id="bebKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td>Can</td><td><input type="number" id="bebCanYen" min="0"></td><td><input type="number" id="bebCanHkd" min="0" step="0.01"></td><td><select id="bebCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td rowspan="2"><b>琉球オリオンホテル那覇国際通り</b><br><span class="muted">2/16–2/19 · 3晚</span></td><td>Kazu</td><td><input type="number" id="oriKazuYen" min="0"></td><td><input type="number" id="oriKazuHkd" min="0" step="0.01"></td><td><select id="oriKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-<tr><td>Can</td><td><input type="number" id="oriCanYen" min="0"></td><td><input type="number" id="oriCanHkd" min="0" step="0.01"></td><td><select id="oriCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
-</table></div>
-<p class="total" id="hotelTotal"></p><p class="muted" id="hotelSplit"></p></section>
-
 <section><h2>👛 疊水阿公</h2>
 <p class="muted">Enishi 同 Can 入金，食飯、買門票就用疊水阿公結帳。</p>
 <div class="grid" id="contrib"></div>
@@ -49,6 +39,16 @@ table{width:100%;border-collapse:collapse}.table-wrap{overflow-x:auto;-webkit-ov
 <div class="row"><input type="date" id="expDate"><input type="text" id="expItem" placeholder="項目（例如：晚餐、門票）" style="flex:1;min-width:160px"><input type="number" id="expAmt" placeholder="金額 ¥" min="0"><button id="addExp" type="button">＋ 加入</button></div>
 <table><thead><tr><th>日期</th><th>項目</th><th>金額 ¥</th><th></th></tr></thead><tbody id="expList"></tbody></table>
 </section>
+
+<section><h2>🏨 酒店</h2>
+<div class="table-wrap"><table>
+<tr><th style="width:38%">酒店名</th><th></th><th>¥</th><th>$</th><th>支付方式</th></tr>
+<tr><td rowspan="2"><b>BEB5 沖繩瀨良垣</b><br><span class="muted">2/11–2/16 · 5晚</span></td><td>Kazu</td><td><input type="number" id="bebKazuYen" min="0"></td><td><input type="number" id="bebKazuHkd" min="0" step="0.01"></td><td><select id="bebKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="bebCanYen" min="0"></td><td><input type="number" id="bebCanHkd" min="0" step="0.01"></td><td><select id="bebCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td rowspan="2"><b>琉球オリオンホテル那覇国際通り</b><br><span class="muted">2/16–2/19 · 3晚</span></td><td>Kazu</td><td><input type="number" id="oriKazuYen" min="0"></td><td><input type="number" id="oriKazuHkd" min="0" step="0.01"></td><td><select id="oriKazuPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+<tr><td>Can</td><td><input type="number" id="oriCanYen" min="0"></td><td><input type="number" id="oriCanHkd" min="0" step="0.01"></td><td><select id="oriCanPay"><option>Cash</option><option>Credit Card</option></select></td></tr>
+</table></div>
+<p class="total" id="hotelTotal"></p><p class="muted" id="hotelSplit"></p></section>
 
 <section><h2>🚙 租車 · 保險 · 機票 · 數據卡</h2><div class="grid">
 <div class="row"><label>Okigo 4WD沖 沖繩租車專門店（HK$）</label><input type="number" id="rental" min="0"></div>
