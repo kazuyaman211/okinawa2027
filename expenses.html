@@ -42,7 +42,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1p
 <div class="row"><label>FWD 旅行保險（HK$）<br><small class="muted" id="insPerHead"></small></label><input type="number" id="insurance" min="0" step="0.01"></div>
 <div class="row"><label>Kazu + Enishi 機票（HK$）</label><input type="number" id="flightKE" min="0" step="0.01"></div>
 <div class="row"><label>Can + Hung 機票（HK$）</label><input type="number" id="flightCH" min="0" step="0.01"></div>
-<div class="row"><label>數據卡（HK$）</label><input type="number" id="simCard" min="0" step="0.01"></div>
+<div class="row"><label>Kazu 數據卡（HK$）</label><input type="number" id="simKazu" min="0" step="0.01"></div>
+<div class="row"><label>Can 數據卡（HK$）</label><input type="number" id="simCan" min="0" step="0.01"></div>
 </div><p class="total" id="bigTotal"></p></section>
 
 <section><h2>👛 疊水阿公</h2>
@@ -67,7 +68,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1p
 <script>
 var ENDPOINT="https://okinawa2027-sync-default-rtdb.asia-southeast1.firebasedatabase.app/expenses.json";
 var PEOPLE=["Enishi","Can"];
-var state={bebKazuYen:159390,bebKazuHkd:'',bebKazuPay:'Credit Card',bebCanYen:171340,bebCanHkd:'',bebCanPay:'Credit Card',oriKazuYen:62940,oriKazuHkd:'',oriKazuPay:'Credit Card',oriCanYen:64907,oriCanHkd:'',oriCanPay:'Cash',rental:9000,rentalPay:"Cash",insurance:953.23,flightKE:"",flightCH:"",simCard:"",contrib:{Enishi:"",Can:""},expenses:[]};
+var state={bebKazuYen:159390,bebKazuHkd:'',bebKazuPay:'Credit Card',bebCanYen:171340,bebCanHkd:'',bebCanPay:'Credit Card',oriKazuYen:62940,oriKazuHkd:'',oriKazuPay:'Credit Card',oriCanYen:64907,oriCanHkd:'',oriCanPay:'Cash',rental:9000,rentalPay:"Cash",insurance:953.23,flightKE:"",flightCH:"",simKazu:"",simCan:"",contrib:{Enishi:"",Can:""},expenses:[]};
 var timer=null,pendingDel=null;
 function $(id){return document.getElementById(id)}
 function num(v){var n=parseFloat(v);return isNaN(n)?0:n}
@@ -75,11 +76,11 @@ function fmt(n,c){return c+" "+Math.round(n).toLocaleString("en-US")}
 function contribHTML(){$("contrib").innerHTML=PEOPLE.map(function(p){return '<div class="row"><label>'+p+' 入金（¥）</label><input type="number" min="0" data-person="'+p+'" value="'+(state.contrib[p]||"")+'"></div>'}).join("");
 document.querySelectorAll("[data-person]").forEach(function(el){el.addEventListener("input",function(){state.contrib[el.dataset.person]=el.value;render();queueSave()})})}
 function render(){
-["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simCard"].forEach(function(id){if(document.activeElement!==$(id))$(id).value=state[id]??""});
+["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simKazu","simCan"].forEach(function(id){if(document.activeElement!==$(id))$(id).value=state[id]??""});
 var hotelYen=num(state.bebKazuYen)+num(state.bebCanYen)+num(state.oriKazuYen)+num(state.oriCanYen);var hotelHkd=num(state.bebKazuHkd)+num(state.bebCanHkd)+num(state.oriKazuHkd)+num(state.oriCanHkd);$("hotelTotal").textContent="酒店總計："+fmt(hotelYen,"¥")+(hotelHkd?" / HK$ "+hotelHkd.toLocaleString("en-US",{minimumFractionDigits:2}):"");
 var kY=num(state.bebKazuYen)+num(state.oriKazuYen),kH=num(state.bebKazuHkd)+num(state.oriKazuHkd),cY=num(state.bebCanYen)+num(state.oriCanYen),cH=num(state.bebCanHkd)+num(state.oriCanHkd);
 $("hotelSplit").textContent="Kazu 酒店總支出："+fmt(kY,"¥")+(kH?" / HK$ "+kH.toFixed(2):"")+"　·　Can 酒店總支出："+fmt(cY,"¥")+(cH?" / HK$ "+cH.toFixed(2):"");var yen=hotelYen;
-var hkd=num(state.rental)+num(state.insurance)+num(state.flightKE)+num(state.flightCH)+num(state.simCard);
+var hkd=num(state.rental)+num(state.insurance)+num(state.flightKE)+num(state.flightCH)+num(state.simKazu)+num(state.simCan);
 $("insPerHead").textContent="(每人 HK$ "+(num(state.insurance)/4).toFixed(2)+")";$("bigTotal").textContent="大項總計："+fmt(yen,"¥")+" ＋ HK$ "+hkd.toLocaleString("en-US",{minimumFractionDigits:2});
 var win=PEOPLE.reduce(function(s,p){return s+num(state.contrib[p])},0);
 var wout=state.expenses.reduce(function(s,e){return s+num(e.amount)},0);
@@ -91,7 +92,7 @@ document.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function()
 }
 function queueSave(){$("sync").textContent="☁ 同步中…";clearTimeout(timer);timer=setTimeout(save,700)}
 function save(){fetch(ENDPOINT,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:state,updated_at:new Date().toISOString()})}).then(function(r){$("sync").textContent=r.ok?"☁ 已同步":"☁ 離線"}).catch(function(){$("sync").textContent="☁ 離線"})}
-["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simCard"].forEach(function(id){$(id).addEventListener("input",function(){state[id]=$(id).value;render();queueSave()})});
+["bebKazuYen","bebKazuHkd","bebKazuPay","bebCanYen","bebCanHkd","bebCanPay","oriKazuYen","oriKazuHkd","oriKazuPay","oriCanYen","oriCanHkd","oriCanPay","rental","insurance","flightKE","flightCH","simKazu","simCan"].forEach(function(id){$(id).addEventListener("input",function(){state[id]=$(id).value;render();queueSave()})});
 $("addExp").onclick=function(){var item=$("expItem").value.trim(),amt=$("expAmt").value;if(!item||!amt){alert("填項目同金額先");return}state.expenses.push({date:$("expDate").value,item:item,amount:amt});$("expItem").value="";$("expAmt").value="";render();queueSave()};
 $("pwCancel").onclick=function(){$("pwBox").style.display="none";pendingDel=null};
 $("pwOk").onclick=function(){if($("pwInput").value!=="fontseon"){$("pwErr").textContent="密碼錯誤，冇刪除";return}$("pwBox").style.display="none";if(pendingDel!==null)state.expenses.splice(pendingDel,1);pendingDel=null;render();queueSave()};
