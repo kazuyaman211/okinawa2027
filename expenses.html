@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse}.table-wrap{overflow-x:auto;-webkit-ov
 <div class="row"><label>Can + Hung 機票（HK$）</label><input type="number" id="flightCH" min="0" step="0.01"></div>
 <div class="row"><label>Kazu 數據卡（HK$）</label><input type="number" id="simKazu" min="0" step="0.01"></div>
 <div class="row"><label>Can 數據卡（HK$）</label><input type="number" id="simCan" min="0" step="0.01"></div>
-</div><p class="total" id="bigTotal"></p></section>
+</div><p class="total" id="kazuTotal"></p><p class="total" id="canTotal"></p></section>
 </div>
 <div id="pwBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:50">
 <div style="background:var(--card);color:var(--ink);border-radius:16px;padding:20px;width:min(92vw,360px)">
@@ -82,7 +82,7 @@ var hotelYen=num(state.bebKazuYen)+num(state.bebCanYen)+num(state.oriKazuYen)+nu
 var kY=num(state.bebKazuYen)+num(state.oriKazuYen),kH=num(state.bebKazuHkd)+num(state.oriKazuHkd),cY=num(state.bebCanYen)+num(state.oriCanYen),cH=num(state.bebCanHkd)+num(state.oriCanHkd);
 $("hotelSplit").textContent="Kazu 酒店總支出："+fmt(kY,"¥")+(kH?" / HK$ "+kH.toFixed(2):"")+"　·　Can 酒店總支出："+fmt(cY,"¥")+(cH?" / HK$ "+cH.toFixed(2):"");var yen=hotelYen;
 var hkd=num(state.rental)+num(state.insurance)+num(state.flightKE)+num(state.flightCH)+num(state.simKazu)+num(state.simCan);
-$("insPerHead").textContent="(每人 HK$ "+(num(state.insurance)/4).toFixed(2)+")";$("bigTotal").textContent="大項總計："+fmt(yen,"¥")+" ＋ HK$ "+hkd.toLocaleString("en-US",{minimumFractionDigits:2});
+$("insPerHead").textContent="(每人 HK$ "+(num(state.insurance)/4).toFixed(2)+")";var shared=num(state.rental)/2+num(state.insurance)/2;var kTot=kH+shared+num(state.simKazu)+num(state.flightKE);var cTot=cH+shared+num(state.simCan)+num(state.flightCH);$("kazuTotal").textContent="Kazu 總計：HK$ "+kTot.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});$("canTotal").textContent="Can 總計：HK$ "+cTot.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 var win=PEOPLE.reduce(function(s,p){return s+num(state.contrib[p])},0);
 var wout=state.expenses.reduce(function(s,e){return s+num(e.amount)},0);
 $("walletIn").textContent=fmt(win,"¥");$("walletOut").textContent=fmt(wout,"¥");
